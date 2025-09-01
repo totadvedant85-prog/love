@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Love Memory Game</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      background: linear-gradient(135deg, #ff9a9e, #fecfef);
+    }
+    h1 {
+      color: #fff;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    .game-board {
+      display: grid;
+      grid-template-columns: repeat(4, 90px);
+      grid-gap: 10px;
+      margin-top: 20px;
+    }
+    .card {
+      width: 90px;
+      height: 90px;
+      background: #fff;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+    .card.flipped {
+      background: #ffdde1;
+      transform: rotateY(180deg);
+    }
+    #message, #gift, #proposal {
+      margin-top: 30px;
+      font-size: 1.8rem;
+      color: #fff;
+      display: none;
+      text-align: center;
+    }
+    #gift button {
+      background: #ff4b5c;
+      color: #fff;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 15px;
+      transition: background 0.3s;
+    }
+    #gift button:hover {
+      background: #ff1e3c;
+    }
+    @keyframes pop {
+      0% { transform: scale(0.5); opacity: 0; }
+      100% { transform: scale(1.2); opacity: 1; }
+    }
+    #proposal {
+      animation: pop 1s ease-in-out forwards;
+    }
+  </style>
+</head>
+<body>
+  <h1>Love Memory Game 💖</h1>
+  <div class="game-board" id="board"></div>
+  <div id="message">🎉 You matched all the cards! 🎉</div>
+  <div id="gift">
+    <button onclick="showProposal()">🎁 Claim Your Gift 🎁</button>
+  </div>
+  <div id="proposal">❤️ Will you be my girlfriend? ❤️</div>
+
+  <script>
+    const symbols = [
+      "❤️","🌹","💌","💕",
+      "❤️","🌹","💌","💕"
+    ];
+    let shuffled = symbols.sort(() => 0.5 - Math.random());
+    const board = document.getElementById("board");
+    let firstCard = null;
+    let lockBoard = false;
+    let matches = 0;
+
+    shuffled.forEach((symbol) => {
+      const card = document.createElement("div");
+      card.classList.add("card");
+      card.dataset.symbol = symbol;
+      card.innerHTML = "?";
+      card.addEventListener("click", flipCard);
+      board.appendChild(card);
+    });
+
+    function flipCard() {
+      if (lockBoard || this.classList.contains("flipped")) return;
+      this.classList.add("flipped");
+      this.innerHTML = this.dataset.symbol;
+
+      if (!firstCard) {
+        firstCard = this;
+      } else {
+        if (firstCard.dataset.symbol === this.dataset.symbol) {
+          firstCard = null;
+          matches++;
+          if (matches === symbols.length / 2) {
+            document.getElementById("message").style.display = "block";
+            document.getElementById("gift").style.display = "block";
+          }
+        } else {
+          lockBoard = true;
+          setTimeout(() => {
+            this.classList.remove("flipped");
+            firstCard.classList.remove("flipped");
+            this.innerHTML = "?";
+            firstCard.innerHTML = "?";
+            firstCard = null;
+            lockBoard = false;
+          }, 1000);
+        }
+      }
+    }
+
+    function showProposal() {
+      document.getElementById("gift").style.display = "none";
+      document.getElementById("proposal").style.display = "block";
+    }
+  </script>
+</body>
+</html>
